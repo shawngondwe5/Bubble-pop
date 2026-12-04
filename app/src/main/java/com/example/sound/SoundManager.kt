@@ -15,6 +15,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -40,11 +42,17 @@ class SoundManager(private val context: Context) {
     private val sampleRate = 22050
     private var musicJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Default)
+    private val activeTracks = AtomicInteger(0)
+    private val lastPopTimeMs = AtomicLong(0L)
 
     /**
      * Plays a juicy, popping sound with pitch based on the combo streak.
      */
     fun playBubblePop(comboStreak: Int = 1) {
+        val now = System.currentTimeMillis()
+        if (now - lastPopTimeMs.get() < 30L) return
+        lastPopTimeMs.set(now)
+
         if (!isSoundEnabled) {
             triggerPopHaptic()
             return
@@ -195,8 +203,11 @@ class SoundManager(private val context: Context) {
     }
 
     private fun playPcmBuffer(buffer: ShortArray) {
+        if (activeTracks.get() >= 6) return
+        var track: AudioTrack? = null
         try {
-            val track = AudioTrack.Builder()
+            activeTracks.incrementAndGet()
+            track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_GAME)
@@ -222,12 +233,18 @@ class SoundManager(private val context: Context) {
                     try {
                         t?.stop()
                         t?.release()
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    } finally {
+                        activeTracks.decrementAndGet()
+                    }
                 }
                 override fun onPeriodicNotification(t: AudioTrack?) {}
             })
         } catch (_: Exception) {
-            // AudioTrack failure fallback safely ignored
+            activeTracks.decrementAndGet()
+            try {
+                track?.release()
+            } catch (_: Exception) {}
         }
     }
 

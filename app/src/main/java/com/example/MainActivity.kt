@@ -32,7 +32,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            BubblePopTheme {
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            BubblePopTheme(selectedTheme = state.selectedTheme) {
                 BubbleShooterApp(viewModel = viewModel)
             }
         }
@@ -63,9 +64,11 @@ fun BubbleShooterApp(
             GameScreen.HOME -> {
                 HomeScreen(
                     selectedMode = state.mode,
+                    selectedTheme = state.selectedTheme,
                     highScore = state.highScore,
                     soundEnabled = state.soundEnabled,
                     onSelectMode = { viewModel.selectMode(it) },
+                    onSelectTheme = { viewModel.selectTheme(it) },
                     onPlayClick = { viewModel.startGame() },
                     onSettingsClick = { viewModel.openSettings() },
                     onStatsClick = { viewModel.openStats() },
@@ -79,28 +82,20 @@ fun BubbleShooterApp(
                     level = state.level,
                     score = state.score,
                     highScore = state.highScore,
-                    shotsRemaining = state.shotsRemaining,
                     foulCount = state.foulCount,
                     mode = state.mode,
                     combo = state.comboStreak,
-                    currentBubble = state.currentBubble,
-                    nextBubble = state.nextBubble,
-                    aimAngle = state.aimAngle ?: -90f,
                     grid = state.grid,
-                    projectile = state.projectile,
-                    aimTrajectory = state.aimTrajectory,
-                    fallingBubbles = state.fallingBubbles,
-                    particles = state.particles,
-                    shockwaves = state.shockwaves,
-                    floatingBanners = state.floatingBanners,
-                    mascotCheering = state.mascotCheering,
-                    bubbleRadius = viewModel.bubbleRadius,
-                    getHexCenter = { viewModel.getHexCenter(it) },
+                    cannon = state.cannon,
+                    dangerLineY = state.dangerLineY,
+                    renderStateFlow = viewModel.renderState,
                     onAim = { x, y -> viewModel.onAim(x, y) },
                     onReleaseShoot = { viewModel.onReleaseShoot() },
-                    onSwitchBubbles = { viewModel.switchBubbles() },
                     onGeometryChanged = { w, h -> viewModel.updateArenaGeometry(w, h) },
-                    onPauseClick = { viewModel.pauseGame() }
+                    onCannonGeometryChanged = { pivot, muzzle -> viewModel.updateCannonGeometry(pivot, muzzle) },
+                    onPauseClick = { viewModel.pauseGame() },
+                    onSwapBubbles = { viewModel.swapBubbles() },
+                    timeRemainingSeconds = state.timeRemainingSeconds
                 )
             }
 
@@ -109,28 +104,19 @@ fun BubbleShooterApp(
                     level = state.level,
                     score = state.score,
                     highScore = state.highScore,
-                    shotsRemaining = state.shotsRemaining,
                     foulCount = state.foulCount,
                     mode = state.mode,
                     combo = state.comboStreak,
-                    currentBubble = state.currentBubble,
-                    nextBubble = state.nextBubble,
-                    aimAngle = state.aimAngle ?: -90f,
                     grid = state.grid,
-                    projectile = null,
-                    aimTrajectory = emptyList(),
-                    fallingBubbles = state.fallingBubbles,
-                    particles = state.particles,
-                    shockwaves = state.shockwaves,
-                    floatingBanners = state.floatingBanners,
-                    mascotCheering = false,
-                    bubbleRadius = viewModel.bubbleRadius,
-                    getHexCenter = { viewModel.getHexCenter(it) },
+                    cannon = state.cannon,
+                    dangerLineY = state.dangerLineY,
+                    renderStateFlow = viewModel.renderState,
                     onAim = { _, _ -> },
                     onReleaseShoot = {},
-                    onSwitchBubbles = {},
                     onGeometryChanged = { _, _ -> },
-                    onPauseClick = {}
+                    onCannonGeometryChanged = { _, _ -> },
+                    onPauseClick = {},
+                    timeRemainingSeconds = state.timeRemainingSeconds
                 )
                 PauseDialog(
                     score = state.score,
@@ -147,28 +133,19 @@ fun BubbleShooterApp(
                     level = state.level,
                     score = state.score,
                     highScore = state.highScore,
-                    shotsRemaining = state.shotsRemaining,
                     foulCount = state.foulCount,
                     mode = state.mode,
                     combo = state.comboStreak,
-                    currentBubble = state.currentBubble,
-                    nextBubble = state.nextBubble,
-                    aimAngle = state.aimAngle ?: -90f,
                     grid = state.grid,
-                    projectile = null,
-                    aimTrajectory = emptyList(),
-                    fallingBubbles = state.fallingBubbles,
-                    particles = state.particles,
-                    shockwaves = state.shockwaves,
-                    floatingBanners = state.floatingBanners,
-                    mascotCheering = false,
-                    bubbleRadius = viewModel.bubbleRadius,
-                    getHexCenter = { viewModel.getHexCenter(it) },
+                    cannon = state.cannon,
+                    dangerLineY = state.dangerLineY,
+                    renderStateFlow = viewModel.renderState,
                     onAim = { _, _ -> },
                     onReleaseShoot = {},
-                    onSwitchBubbles = {},
                     onGeometryChanged = { _, _ -> },
-                    onPauseClick = {}
+                    onCannonGeometryChanged = { _, _ -> },
+                    onPauseClick = {},
+                    timeRemainingSeconds = state.timeRemainingSeconds
                 )
                 GameOverDialog(
                     score = state.score,
@@ -187,28 +164,19 @@ fun BubbleShooterApp(
                     level = state.level,
                     score = state.score,
                     highScore = state.highScore,
-                    shotsRemaining = state.shotsRemaining,
                     foulCount = state.foulCount,
                     mode = state.mode,
                     combo = state.comboStreak,
-                    currentBubble = state.currentBubble,
-                    nextBubble = state.nextBubble,
-                    aimAngle = state.aimAngle ?: -90f,
                     grid = state.grid,
-                    projectile = null,
-                    aimTrajectory = emptyList(),
-                    fallingBubbles = state.fallingBubbles,
-                    particles = state.particles,
-                    shockwaves = state.shockwaves,
-                    floatingBanners = state.floatingBanners,
-                    mascotCheering = true,
-                    bubbleRadius = viewModel.bubbleRadius,
-                    getHexCenter = { viewModel.getHexCenter(it) },
+                    cannon = state.cannon,
+                    dangerLineY = state.dangerLineY,
+                    renderStateFlow = viewModel.renderState,
                     onAim = { _, _ -> },
                     onReleaseShoot = {},
-                    onSwitchBubbles = {},
                     onGeometryChanged = { _, _ -> },
-                    onPauseClick = {}
+                    onCannonGeometryChanged = { _, _ -> },
+                    onPauseClick = {},
+                    timeRemainingSeconds = state.timeRemainingSeconds
                 )
                 LevelCompletedDialog(
                     level = state.level,
@@ -222,9 +190,11 @@ fun BubbleShooterApp(
             GameScreen.SETTINGS -> {
                 HomeScreen(
                     selectedMode = state.mode,
+                    selectedTheme = state.selectedTheme,
                     highScore = state.highScore,
                     soundEnabled = state.soundEnabled,
                     onSelectMode = { viewModel.selectMode(it) },
+                    onSelectTheme = { viewModel.selectTheme(it) },
                     onPlayClick = { viewModel.startGame() },
                     onSettingsClick = {},
                     onStatsClick = {},
@@ -235,6 +205,8 @@ fun BubbleShooterApp(
                     soundEnabled = state.soundEnabled,
                     musicEnabled = state.musicEnabled,
                     vibrationEnabled = state.vibrationEnabled,
+                    selectedTheme = state.selectedTheme,
+                    onSelectTheme = { viewModel.selectTheme(it) },
                     onToggleSound = { viewModel.toggleSound() },
                     onToggleMusic = { viewModel.toggleMusic() },
                     onToggleVibration = { viewModel.toggleVibration() },
@@ -246,9 +218,11 @@ fun BubbleShooterApp(
             GameScreen.STATS -> {
                 HomeScreen(
                     selectedMode = state.mode,
+                    selectedTheme = state.selectedTheme,
                     highScore = state.highScore,
                     soundEnabled = state.soundEnabled,
                     onSelectMode = { viewModel.selectMode(it) },
+                    onSelectTheme = { viewModel.selectTheme(it) },
                     onPlayClick = { viewModel.startGame() },
                     onSettingsClick = {},
                     onStatsClick = {},
@@ -266,9 +240,11 @@ fun BubbleShooterApp(
             GameScreen.HOW_TO_PLAY -> {
                 HomeScreen(
                     selectedMode = state.mode,
+                    selectedTheme = state.selectedTheme,
                     highScore = state.highScore,
                     soundEnabled = state.soundEnabled,
                     onSelectMode = { viewModel.selectMode(it) },
+                    onSelectTheme = { viewModel.selectTheme(it) },
                     onPlayClick = { viewModel.startGame() },
                     onSettingsClick = {},
                     onStatsClick = {},

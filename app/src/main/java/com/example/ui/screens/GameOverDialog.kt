@@ -111,7 +111,7 @@ fun GameOverDialog(
             // Mascot celebrating or cheering
             MascotWidget(
                 isCheering = isNewHigh,
-                modifier = Modifier.size(80.dp)
+                ballSize = 80.dp
             )
 
             Spacer(modifier = Modifier.height(10.dp))

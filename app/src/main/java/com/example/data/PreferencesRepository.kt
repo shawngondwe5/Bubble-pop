@@ -3,6 +3,7 @@ package com.example.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.example.model.GameMode
+import com.example.model.GameTheme
 
 class PreferencesRepository(context: Context) {
     private val prefs: SharedPreferences =
@@ -19,9 +20,10 @@ class PreferencesRepository(context: Context) {
         private const val KEY_SOUND_ENABLED = "sound_enabled"
         private const val KEY_MUSIC_ENABLED = "music_enabled"
         private const val KEY_VIBRATION_ENABLED = "vibration_enabled"
+        private const val KEY_SELECTED_THEME = "selected_theme"
     }
 
-    fun getHighScore(mode: GameMode): Int {
+    fun getHighScore(mode: GameMode = GameMode.CLASSIC): Int {
         val key = when (mode) {
             GameMode.CLASSIC -> KEY_HIGH_SCORE_CLASSIC
             GameMode.TIME_ATTACK -> KEY_HIGH_SCORE_TIME_ATTACK
@@ -73,6 +75,15 @@ class PreferencesRepository(context: Context) {
 
     fun isVibrationEnabled(): Boolean = prefs.getBoolean(KEY_VIBRATION_ENABLED, true)
     fun setVibrationEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_VIBRATION_ENABLED, enabled).apply()
+
+    fun getSelectedTheme(): GameTheme {
+        val stored = prefs.getString(KEY_SELECTED_THEME, GameTheme.FARM_MEADOW.name)
+        return GameTheme.entries.firstOrNull { it.name == stored } ?: GameTheme.FARM_MEADOW
+    }
+
+    fun setSelectedTheme(theme: GameTheme) {
+        prefs.edit().putString(KEY_SELECTED_THEME, theme.name).apply()
+    }
 
     fun resetStatistics() {
         prefs.edit()

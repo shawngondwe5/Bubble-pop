@@ -37,8 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.model.GameMode
 import com.example.ui.theme.FredokaFontFamily
 import com.example.ui.theme.GameGold
-import com.example.ui.theme.GameWoodBrown
-import com.example.ui.theme.GameWoodDark
+import com.example.ui.theme.LocalGameTheme
 import com.example.ui.theme.TitanOneFontFamily
 
 @Composable
@@ -51,8 +50,10 @@ fun GameHUD(
     mode: GameMode,
     combo: Int,
     onPauseClick: () -> Unit,
+    timeRemainingSeconds: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val theme = LocalGameTheme.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -72,12 +73,12 @@ fun GameHUD(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                GameWoodBrown,
-                                GameWoodDark
+                                theme.frameColor,
+                                theme.frameDarkColor
                             )
                         )
                     )
-                    .border(2.dp, GameGold, RoundedCornerShape(16.dp))
+                    .border(2.dp, theme.accentColor, RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 6.dp)
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -86,7 +87,7 @@ fun GameHUD(
                         fontFamily = FredokaFontFamily,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GameGold
+                        color = theme.accentColor
                     )
                     Text(
                         text = "$score",
@@ -98,7 +99,13 @@ fun GameHUD(
                 }
             }
 
-            // Mode & Level Badge
+            // Mode & Level / Timer Badge
+            val isLowTime = mode == GameMode.TIME_ATTACK && timeRemainingSeconds <= 10
+            val badgeText = when (mode) {
+                GameMode.CLASSIC -> "LEVEL $level"
+                GameMode.TIME_ATTACK -> "TIME ${timeRemainingSeconds}s"
+                GameMode.ENDLESS -> "ENDLESS • LV $level"
+            }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
                     modifier = Modifier
@@ -106,22 +113,31 @@ fun GameHUD(
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             Brush.verticalGradient(
-                                listOf(
-                                    Color(0xFFFFD54F),
-                                    GameGold,
-                                    Color(0xFFFF8F00)
-                                )
+                                if (isLowTime) {
+                                    listOf(
+                                        Color(0xFFFF8A80),
+                                        Color(0xFFFF3D00),
+                                        Color(0xFFC62828)
+                                    )
+                                } else {
+                                    listOf(
+                                        Color(0xFFFFD54F),
+                                        theme.accentColor,
+                                        Color(0xFFFF8F00)
+                                    )
+                                }
                             )
                         )
                         .border(1.5.dp, Color.White, RoundedCornerShape(14.dp))
                         .padding(horizontal = 14.dp, vertical = 4.dp)
+                        .testTag("hud_mode_badge")
                 ) {
                     Text(
-                        text = if (mode == GameMode.CLASSIC) "LEVEL $level" else mode.title.uppercase(),
+                        text = badgeText,
                         fontFamily = TitanOneFontFamily,
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GameWoodDark
+                        color = if (isLowTime) Color.White else theme.frameDarkColor
                     )
                 }
 
@@ -130,7 +146,7 @@ fun GameHUD(
                     modifier = Modifier.padding(top = 3.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    for (i in 0 until 4) {
+                    for (i in 0 until mode.foulLimit) {
                         val isFoul = i < foulCount
                         Box(
                             modifier = Modifier
@@ -148,7 +164,7 @@ fun GameHUD(
                     modifier = Modifier
                         .shadow(4.dp, RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(GameWoodDark)
+                        .background(theme.frameDarkColor)
                         .border(1.5.dp, Color(0xFFBCAAA4), RoundedCornerShape(16.dp))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {

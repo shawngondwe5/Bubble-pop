@@ -87,13 +87,6 @@ fun HowToPlayDialog(
                 )
 
                 RuleItem(
-                    icon = Icons.Default.SwapHoriz,
-                    iconBg = Color(0xFFFF9800),
-                    title = "Swap Bubble Colours",
-                    desc = "Tap the SWAP preview slot beside the cannon to switch between your current and next bubble."
-                )
-
-                RuleItem(
                     icon = Icons.Default.Star,
                     iconBg = GameGold,
                     title = "Avalanche Drops",
@@ -101,10 +94,17 @@ fun HowToPlayDialog(
                 )
 
                 RuleItem(
+                    icon = Icons.Default.SwapHoriz,
+                    iconBg = Color(0xFFFF8F00),
+                    title = "Swap Bubble Colours",
+                    desc = "Tap the NEXT bubble before shooting to switch it with the cannon's loaded bubble."
+                )
+
+                RuleItem(
                     icon = Icons.Default.LocalFireDepartment,
                     iconBg = Color(0xFFFF3D00),
-                    title = "Ceiling & Danger Line",
-                    desc = "Taking 4 shots without making a match pushes the ceiling down! Don't let bubbles reach the red danger line."
+                    title = "Modes & Danger Line",
+                    desc = "Missing shots drops the ceiling (4 fouls in Classic/Time Attack, 3 in Endless). Play Classic (70 balls), Time Attack (60s • 2x pts), or Endless survival!"
                 )
             }
 

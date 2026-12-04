@@ -98,7 +98,7 @@ fun LevelCompletedDialog(
             // Cheerful Mascot
             MascotWidget(
                 isCheering = true,
-                modifier = Modifier.size(88.dp)
+                ballSize = 88.dp
             )
 
             Spacer(modifier = Modifier.height(14.dp))

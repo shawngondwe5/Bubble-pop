@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -54,20 +55,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.GameMode
+import com.example.model.GameTheme
 import com.example.ui.components.JellyButton
 import com.example.ui.components.MascotWidget
-import com.example.ui.components.PurpleStitchedRibbon
+import com.example.ui.components.ThemeSelectorStrip
 import com.example.ui.theme.FredokaFontFamily
-import com.example.ui.theme.GameGold
-import com.example.ui.theme.GameWoodDark
 import com.example.ui.theme.TitanOneFontFamily
 
 @Composable
 fun HomeScreen(
     selectedMode: GameMode,
+    selectedTheme: GameTheme,
     highScore: Int,
     soundEnabled: Boolean,
     onSelectMode: (GameMode) -> Unit,
+    onSelectTheme: (GameTheme) -> Unit,
     onPlayClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onStatsClick: () -> Unit,
@@ -91,13 +93,19 @@ fun HomeScreen(
             .fillMaxSize()
             .testTag("home_screen")
     ) {
-        // 1. Fullscreen Farm Meadow Landscape Background
-        Image(
-            painter = painterResource(id = R.drawable.img_farm_landscape),
-            contentDescription = "Farm Background",
-            contentScale = ContentScale.Crop,
+        // 1. Fullscreen Theme Scenery Background
+        Crossfade(
+            targetState = selectedTheme,
+            label = "home_theme_background",
             modifier = Modifier.fillMaxSize()
-        )
+        ) { theme ->
+            Image(
+                painter = painterResource(id = theme.backgroundRes),
+                contentDescription = "${theme.title} Background",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         // Subtle gradient vignette overlay
         Box(
@@ -106,9 +114,9 @@ fun HomeScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0x33000000),
+                            selectedTheme.overlayTopColor,
                             Color.Transparent,
-                            Color(0x55000000)
+                            selectedTheme.overlayBottomColor
                         )
                     )
                 )
@@ -136,15 +144,15 @@ fun HomeScreen(
                     modifier = Modifier
                         .shadow(4.dp, RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(GameWoodDark)
-                        .border(1.5.dp, GameGold, RoundedCornerShape(16.dp))
+                        .background(selectedTheme.frameDarkColor)
+                        .border(1.5.dp, selectedTheme.accentColor, RoundedCornerShape(16.dp))
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = null,
-                            tint = GameGold,
+                            tint = selectedTheme.accentColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -154,7 +162,7 @@ fun HomeScreen(
                                 fontFamily = FredokaFontFamily,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = GameGold
+                                color = selectedTheme.accentColor
                             )
                             Text(
                                 text = "$highScore",
@@ -220,7 +228,7 @@ fun HomeScreen(
                         fontFamily = TitanOneFontFamily,
                         fontSize = 44.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1B5E20),
+                        color = selectedTheme.titleShadowColor,
                         modifier = Modifier.offset(y = 4.dp)
                     )
                     // Bright vibrant text
@@ -229,7 +237,7 @@ fun HomeScreen(
                         fontFamily = TitanOneFontFamily,
                         fontSize = 44.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFFFEB3B)
+                        color = selectedTheme.titleHighlightColor
                     )
                 }
 
@@ -244,42 +252,43 @@ fun HomeScreen(
                         .padding(top = 2.dp)
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                // Cheerful Hen & Chick Mascot
+                // Cheerful Hen & Chick Mascot Ball
                 MascotWidget(
                     isCheering = false,
-                    modifier = Modifier.size(118.dp)
+                    ballSize = 102.dp
                 )
             }
 
-            // Bottom Area: Game Mode Selector & Big Play Button
+            // Bottom Area: Game Mode Selector, Theme Picker & Big Play Button
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                // Game Mode Selector
+                // 3 Playable Modes Row: Classic, Time Attack, Endless
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    GameMode.values().forEach { mode ->
+                    GameMode.entries.forEach { mode ->
                         val isSelected = mode == selectedMode
-                        val bgColor = if (isSelected) GameGold else Color(0xBB000000)
-                        val textColor = if (isSelected) GameWoodDark else Color.White
-                        val borderColor = if (isSelected) Color.White else Color(0x66FFFFFF)
+                        val cardBg = if (isSelected) selectedTheme.accentColor else Color(0xBB000000)
+                        val borderCol = if (isSelected) Color.White else Color(0x66FFFFFF)
+                        val titleCol = if (isSelected) selectedTheme.frameDarkColor else Color.White
+                        val subtitleCol = if (isSelected) selectedTheme.frameDarkColor.copy(alpha = 0.85f) else Color(0xFFFFD54F)
 
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .shadow(if (isSelected) 6.dp else 2.dp, RoundedCornerShape(16.dp))
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(bgColor)
-                                .border(2.dp, borderColor, RoundedCornerShape(16.dp))
+                                .background(cardBg)
+                                .border(2.dp, borderCol, RoundedCornerShape(16.dp))
                                 .clickable { onSelectMode(mode) }
-                                .padding(vertical = 10.dp, horizontal = 4.dp)
+                                .padding(vertical = 8.dp, horizontal = 4.dp)
                                 .testTag("mode_${mode.name.lowercase()}"),
                             contentAlignment = Alignment.Center
                         ) {
@@ -287,42 +296,51 @@ fun HomeScreen(
                                 Text(
                                     text = mode.title,
                                     fontFamily = TitanOneFontFamily,
-                                    fontSize = 14.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = textColor
+                                    color = titleCol,
+                                    maxLines = 1
                                 )
                                 Text(
                                     text = mode.subtitle,
                                     fontFamily = FredokaFontFamily,
-                                    fontSize = 11.sp,
-                                    color = if (isSelected) GameWoodDark else Color(0xFFCFD8DC)
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = subtitleCol,
+                                    maxLines = 1
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Theme Picker Strip
+                ThemeSelectorStrip(
+                    selectedTheme = selectedTheme,
+                    onSelectTheme = onSelectTheme,
+                    testTagPrefix = "home_theme"
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Big Juicy PLAY Button
                 JellyButton(
                     text = "PLAY NOW",
                     onClick = onPlayClick,
                     icon = Icons.Default.PlayArrow,
-                    primaryColor = Color(0xFF43A047),
-                    darkColor = Color(0xFF1B5E20),
-                    lightColor = Color(0xFFA5D6A7),
-                    minHeight = 64.dp,
-                    fontSize = 24,
+                    primaryColor = selectedTheme.primaryColor,
+                    darkColor = selectedTheme.primaryDarkColor,
+                    lightColor = selectedTheme.primaryLightColor,
+                    minHeight = 60.dp,
+                    fontSize = 23,
                     testTag = "play_button",
                     modifier = Modifier.fillMaxWidth(0.9f)
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(18.dp))
             }
-
-            // Curved Purple Stitched Ribbon at bottom matching reference
-            PurpleStitchedRibbon(title = "Shoot & Match!")
         }
     }
 }

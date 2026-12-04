@@ -32,7 +32,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.model.GameTheme
 import com.example.ui.components.JellyButton
+import com.example.ui.components.ThemeSelectorStrip
 import com.example.ui.components.WoodFrameCard
 import com.example.ui.theme.FredokaFontFamily
 import com.example.ui.theme.GameGold
@@ -42,6 +44,8 @@ fun SettingsDialog(
     soundEnabled: Boolean,
     musicEnabled: Boolean,
     vibrationEnabled: Boolean,
+    selectedTheme: GameTheme,
+    onSelectTheme: (GameTheme) -> Unit,
     onToggleSound: () -> Unit,
     onToggleMusic: () -> Unit,
     onToggleVibration: () -> Unit,
@@ -99,7 +103,24 @@ fun SettingsDialog(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "GAME THEME",
+                fontFamily = FredokaFontFamily,
+                fontSize = 13.sp,
+                color = GameGold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ThemeSelectorStrip(
+                selectedTheme = selectedTheme,
+                onSelectTheme = onSelectTheme,
+                testTagPrefix = "settings_theme"
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             // Reset stats
             JellyButton(
